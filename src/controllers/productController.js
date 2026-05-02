@@ -1,6 +1,5 @@
 const Product = require('../models/Product');
 
-// ─── Helper: consistent response builder ──────────────────────────
 const sendResponse = (res, statusCode, message, data = null, pagination = null) => {
   const response = { success: true, message };
   if (data !== null) response.data = data;
@@ -8,19 +7,12 @@ const sendResponse = (res, statusCode, message, data = null, pagination = null) 
   return res.status(statusCode).json(response);
 };
 
-// ─── Helper: throw operational error ──────────────────────────────
 const throwError = (message, statusCode) => {
   const err = new Error(message);
   err.statusCode = statusCode;
   throw err;
 };
 
-/**
- * @desc    Get all products with filtering, search, sorting & pagination
- * @route   GET /api/v1/products
- * @query   category, brand, minPrice, maxPrice, search, sort, page, limit
- * @access  Public
- */
 exports.getAllProducts = async (req, res, next) => {
   try {
     const {
@@ -34,11 +26,10 @@ exports.getAllProducts = async (req, res, next) => {
       sort,
     } = req.query;
 
-    // ── Build filter object ──
     const filter = {};
 
     if (category) {
-      filter.category = category; // exact match (enum value)
+      filter.category = category; 
     }
 
     if (brand) {
@@ -51,13 +42,11 @@ exports.getAllProducts = async (req, res, next) => {
       if (maxPrice) filter.price.$lte = Number(maxPrice);
     }
 
-    // Search by name using regex (partial, case-insensitive)
     if (search) {
       filter.name = { $regex: new RegExp(search, 'i') };
     }
 
-    // ── Sorting ──
-    let sortObj = { createdAt: -1 }; // default: newest first
+    let sortObj = { createdAt: -1 }; 
 
     if (sort) {
       switch (sort) {
@@ -84,12 +73,10 @@ exports.getAllProducts = async (req, res, next) => {
       }
     }
 
-    // ── Pagination ──
     const pageNum = Math.max(1, parseInt(page, 10));
     const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10)));
     const skip = (pageNum - 1) * limitNum;
 
-    // ── Execute query ──
     const [products, totalProducts] = await Promise.all([
       Product.find(filter).sort(sortObj).skip(skip).limit(limitNum).lean(),
       Product.countDocuments(filter),
@@ -110,11 +97,6 @@ exports.getAllProducts = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get single product by ID (with reviews populated)
- * @route   GET /api/v1/products/:id
- * @access  Public
- */
 exports.getProductById = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id).populate('reviews');
@@ -127,16 +109,10 @@ exports.getProductById = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get all products in a specific category
- * @route   GET /api/v1/products/category/:category
- * @access  Public
- */
 exports.getProductsByCategory = async (req, res, next) => {
   try {
     const { category } = req.params;
 
-    // Validate against allowed enum values
     const allowedCategories = ['Electronics', 'Clothing', 'Books', 'Food', 'Sports'];
     if (!allowedCategories.includes(category)) {
       throwError(
@@ -171,11 +147,6 @@ exports.getProductsByCategory = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get top 5 rated products
- * @route   GET /api/v1/products/top-rated
- * @access  Public
- */
 exports.getTopRatedProducts = async (req, res, next) => {
   try {
     const products = await Product.find()
@@ -189,16 +160,10 @@ exports.getTopRatedProducts = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get featured products (highest discount percentage)
- * @route   GET /api/v1/products/featured
- * @access  Public
- */
 exports.getFeaturedProducts = async (req, res, next) => {
   try {
     const limit = Math.min(parseInt(req.query.limit, 10) || 10, 50);
 
-    // Aggregate to compute discount % and return products with highest discounts
     const products = await Product.aggregate([
       {
         $match: {
@@ -231,11 +196,6 @@ exports.getFeaturedProducts = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Create a new product
- * @route   POST /api/v1/products
- * @access  Public
- */
 exports.createProduct = async (req, res, next) => {
   try {
     const product = await Product.create(req.body);
@@ -246,18 +206,12 @@ exports.createProduct = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update a product by ID
- * @route   PUT /api/v1/products/:id
- * @access  Public
- */
 exports.updateProduct = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
 
     if (!product) throwError('Product not found', 404);
 
-    // Apply updates and save (triggers virtuals & validators)
     Object.assign(product, req.body);
     await product.save({ runValidators: true });
 
@@ -267,11 +221,6 @@ exports.updateProduct = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Delete a product by ID
- * @route   DELETE /api/v1/products/:id
- * @access  Public
- */
 exports.deleteProduct = async (req, res, next) => {
   try {
     const product = await Product.findByIdAndDelete(req.params.id);

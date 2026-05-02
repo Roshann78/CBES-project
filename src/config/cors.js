@@ -1,7 +1,3 @@
-/**
- * CORS configuration.
- * Reads allowed origins from CORS_ORIGIN env variable (comma-separated).
- */
 const corsOptions = {
   origin: process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())

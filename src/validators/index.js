@@ -2,8 +2,6 @@ const { body, param, query } = require('express-validator');
 
 const ALLOWED_CATEGORIES = ['Electronics', 'Clothing', 'Books', 'Food', 'Sports'];
 
-// ─── Product Validators ───────────────────────────────────────────
-
 const createProductRules = [
   body('name')
     .trim()
@@ -127,8 +125,6 @@ const productQueryRules = [
     .isLength({ max: 100 }).withMessage('Brand filter cannot exceed 100 characters'),
 ];
 
-// ─── Review Validator ─────────────────────────────────────────────
-
 const addReviewRules = [
   body('productId').isMongoId().withMessage('Valid product ID is required'),
   body('name')
@@ -151,8 +147,6 @@ const productIdParamRule = [
 const reviewIdRule = [
   param('id').isMongoId().withMessage('Invalid review ID'),
 ];
-
-// ─── Category Validators ─────────────────────────────────────────
 
 const createCategoryRules = [
   body('name')
@@ -186,8 +180,6 @@ const updateCategoryRules = [
 const categoryIdRule = [
   param('id').isMongoId().withMessage('Invalid category ID'),
 ];
-
-// ─── Order Validators ─────────────────────────────────────────────
 
 const createOrderRules = [
   body('items')
@@ -242,8 +234,6 @@ const updateOrderStatusRules = [
 const orderIdRule = [
   param('id').isMongoId().withMessage('Invalid order ID'),
 ];
-
-// ─── Cart Validators ──────────────────────────────────────────────
 
 const addToCartRules = [
   body('productId').isMongoId().withMessage('Valid product ID is required'),

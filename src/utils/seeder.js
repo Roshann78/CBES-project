@@ -1,19 +1,14 @@
 const crypto = require('crypto');
 global.crypto = crypto;
 
-/**
- * Database Seeder — populates the database with realistic sample data for 25 products and 10 orders.
- * Usage: npm run seed
- */
 require('dotenv').config();
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 
-// ─── 25 Products Data ─────────────────────────────────────────────
 const productsData = [
-  // ─── Electronics ───
+
   {
     name: 'MacBook Pro 16-inch M3 Max',
     description: 'The ultimate pro laptop with the M3 Max chip. Features a stunning Liquid Retina XDR display, up to 22 hours of battery life, and advanced connectivity.',
@@ -80,7 +75,6 @@ const productsData = [
     images: [{ url: 'https://via.placeholder.com/600x400?text=Canon+R5', public_id: 'sample_canon_r5' }],
   },
 
-  // ─── Clothing ───
   {
     name: 'The North Face Nuptse Down Jacket',
     description: 'Classic retro design insulated with 700-fill goose down. Extremely warm, packable, and features a durable water-repellent finish.',
@@ -147,7 +141,6 @@ const productsData = [
     images: [{ url: 'https://via.placeholder.com/600x400?text=Champion+Hoodie', public_id: 'sample_champion' }],
   },
 
-  // ─── Books ───
   {
     name: 'Clean Code: A Handbook of Agile Software Craftsmanship',
     description: 'A must-read for any developer. Uncle Bob Martin explains the principles, patterns, and practices of writing clean, maintainable code.',
@@ -214,7 +207,6 @@ const productsData = [
     images: [{ url: 'https://via.placeholder.com/600x400?text=Sapiens', public_id: 'sample_sapiens' }],
   },
 
-  // ─── Food ───
   {
     name: 'Optimum Nutrition Gold Standard 100% Whey',
     description: 'The world\'s best-selling whey protein powder. Delivers 24g of high-quality protein per serving to support muscle building and recovery.',
@@ -281,7 +273,6 @@ const productsData = [
     images: [{ url: 'https://via.placeholder.com/600x400?text=Dark+Chocolate', public_id: 'sample_lindt' }],
   },
 
-  // ─── Sports ───
   {
     name: 'Manduka PRO Yoga Mat',
     description: 'An ultra-dense and spacious performance yoga mat that provides unmatched comfort, cushioning, and durability for serious practitioners.',
@@ -349,7 +340,6 @@ const productsData = [
   },
 ];
 
-// ─── Customer Data Pool for Orders ───
 const customers = [
   { name: 'Alice Smith', email: 'alice@example.com', phone: '555-0100', address: { street: '123 Apple St', city: 'New York', state: 'NY', zipCode: '10001', country: 'USA' } },
   { name: 'Bob Johnson', email: 'bob@example.com', phone: '555-0200', address: { street: '456 Banana Ave', city: 'Austin', state: 'TX', zipCode: '73301', country: 'USA' } },
@@ -376,20 +366,18 @@ const seed = async () => {
     const statuses = ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 
     for (let i = 0; i < 10; i++) {
-      // Pick random customer
+
       const customer = customers[Math.floor(Math.random() * customers.length)];
-      
-      // Pick 1 to 3 random products for the order
+
       const numItems = Math.floor(Math.random() * 3) + 1;
       const orderItems = [];
       let subtotal = 0;
 
       for (let j = 0; j < numItems; j++) {
         const product = createdProducts[Math.floor(Math.random() * createdProducts.length)];
-        const quantity = Math.floor(Math.random() * 2) + 1; // 1 or 2 quantity
+        const quantity = Math.floor(Math.random() * 2) + 1; 
         const priceToUse = product.discountedPrice > 0 ? product.discountedPrice : product.price;
 
-        // Prevent duplicate products in the same order
         if (!orderItems.find((item) => item.product.toString() === product._id.toString())) {
           orderItems.push({
             product: product._id,
@@ -405,7 +393,7 @@ const seed = async () => {
       const shippingCost = subtotal >= 500 ? 0 : 50;
       const tax = Math.round(subtotal * 0.18 * 100) / 100;
       const totalAmount = subtotal + shippingCost + tax;
-      const status = statuses[i % statuses.length]; // Distribute statuses evenly
+      const status = statuses[i % statuses.length]; 
 
       ordersData.push({
         items: orderItems,

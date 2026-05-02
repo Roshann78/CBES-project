@@ -18,13 +18,9 @@ const {
   categoryParamRule,
 } = require('../validators');
 
-// ─── Static routes (must come before /:id to avoid conflict) ──────
-
 router.get('/top-rated', getTopRatedProducts);
 router.get('/featured', getFeaturedProducts);
 router.get('/category/:category', categoryParamRule, validate, getProductsByCategory);
-
-// ─── CRUD ─────────────────────────────────────────────────────────
 
 router
   .route('/')

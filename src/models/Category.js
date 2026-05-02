@@ -42,14 +42,12 @@ const categorySchema = new mongoose.Schema(
   }
 );
 
-// Virtual: child categories
 categorySchema.virtual('children', {
   ref: 'Category',
   localField: '_id',
   foreignField: 'parent',
 });
 
-// Pre-save: auto-generate slug
 categorySchema.pre('save', function (next) {
   if (this.isModified('name')) {
     this.slug = this.name

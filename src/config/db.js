@@ -1,9 +1,5 @@
 const mongoose = require('mongoose');
 
-/**
- * Connect to MongoDB using the URI from environment variables.
- * Logs connection host on success, exits process on failure.
- */
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI);

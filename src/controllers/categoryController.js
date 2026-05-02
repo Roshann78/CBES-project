@@ -1,16 +1,12 @@
 const Category = require('../models/Category');
 
-/**
- * @desc    Get all categories (optionally populate children)
- * @route   GET /api/categories
- */
 exports.getCategories = async (req, res, next) => {
   try {
     const filter = {};
     if (req.query.isActive !== undefined) {
       filter.isActive = req.query.isActive === 'true';
     }
-    // If ?root=true, return only top-level categories
+
     if (req.query.root === 'true') {
       filter.parent = null;
     }
@@ -28,10 +24,6 @@ exports.getCategories = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get single category by ID
- * @route   GET /api/categories/:id
- */
 exports.getCategory = async (req, res, next) => {
   try {
     const category = await Category.findById(req.params.id).populate('children');
@@ -46,10 +38,6 @@ exports.getCategory = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Create a new category
- * @route   POST /api/categories
- */
 exports.createCategory = async (req, res, next) => {
   try {
     const category = await Category.create(req.body);
@@ -59,10 +47,6 @@ exports.createCategory = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update a category
- * @route   PUT /api/categories/:id
- */
 exports.updateCategory = async (req, res, next) => {
   try {
     const category = await Category.findById(req.params.id);
@@ -81,13 +65,9 @@ exports.updateCategory = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Delete a category
- * @route   DELETE /api/categories/:id
- */
 exports.deleteCategory = async (req, res, next) => {
   try {
-    // Check for child categories
+
     const children = await Category.countDocuments({ parent: req.params.id });
     if (children > 0) {
       const err = new Error(

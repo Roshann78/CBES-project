@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 
-// ─── Product Schema ───────────────────────────────────────────────
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -88,18 +87,10 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-// ─── Virtuals ─────────────────────────────────────────────────────
-
-/**
- * Returns true if the product is currently in stock.
- */
 productSchema.virtual('inStock').get(function () {
   return this.stock > 0;
 });
 
-/**
- * Calculates the discount percentage between price and discountedPrice.
- */
 productSchema.virtual('discountPercent').get(function () {
   if (this.discountedPrice && this.discountedPrice < this.price) {
     return Math.round(
@@ -109,27 +100,18 @@ productSchema.virtual('discountPercent').get(function () {
   return 0;
 });
 
-/**
- * Virtual populate — fetch reviews from the Review collection.
- */
 productSchema.virtual('reviews', {
   ref: 'Review',
   localField: '_id',
   foreignField: 'productId',
 });
 
-// ─── Indexes ──────────────────────────────────────────────────────
-
-// Fast lookups by category
 productSchema.index({ category: 1 });
 
-// Fast price-range queries & sorting
 productSchema.index({ price: 1 });
 
-// Compound index for common filtered + sorted queries
 productSchema.index({ category: 1, price: 1 });
 
-// Full-text search on name, description
 productSchema.index({ name: 'text', description: 'text' });
 
 module.exports = mongoose.model('Product', productSchema);
